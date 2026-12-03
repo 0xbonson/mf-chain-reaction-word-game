@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chain Reaction — One-Edit Word Race</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⇄</span>
+        <div>
+          <h1 class="brand-title">CHAIN REACTION</h1>
+          <p class="brand-sub">One-Edit Word Chain Race</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-howto-open" class="btn btn-ghost" type="button">How to play</button>
+        <button id="btn-sound" class="btn btn-ghost" type="button" aria-pressed="true">Sound: On</button>
+      </div>
+    </header>
+
+    <!-- HOW TO PLAY / START SCREEN -->
+    <main id="screen-howto" class="screen screen-howto">
+      <section class="hero-card">
+        <div class="hero-head">
+          <span class="eyebrow">60-SECOND WORDPLAY DUEL</span>
+          <h2>Spot the 1-edit word chain before The Typer strikes.</h2>
+          <p class="hero-lead">
+            Every turn gives you a <strong>Seed Word</strong> and a <strong>Required Letter</strong>.
+            Race <strong>The Typer</strong> to play qualifying words in a continuous letter chain.
+          </p>
+        </div>
+
+        <div class="howto-grid">
+          <article class="rule-panel rule-twist">
+            <div class="panel-tag">THE TWIST</div>
+            <h3>Exactly 1 Edit From Seed</h3>
+            <p>
+              Every word you play must be <strong>1 letter away</strong> from the current Seed Word:
+              <strong>+ Add</strong> one letter, <strong>⇄ Swap</strong> one letter, or <strong>− Drop</strong> one letter.
+            </p>
+            <div class="example-flow" aria-label="Worked example">
+              <div class="ex-step">
+                <span class="ex-label">SEED</span>
+                <span class="ex-word seed-pill">STARE</span>
+              </div>
+              <span class="ex-arrow">→</span>
+              <div class="ex-step">
+                <span class="ex-label">+S (ends S)</span>
+                <span class="ex-word ok-pill">STARES</span>
+              </div>
+              <span class="ex-arrow">→</span>
+              <div class="ex-step">
+                <span class="ex-label">E⇄T (ends T)</span>
+                <span class="ex-word ok-pill">START</span>
+              </div>
+              <span class="ex-arrow">→</span>
+              <div class="ex-step">
+                <span class="ex-label">−S (ends E)</span>
+                <span class="ex-word ok-pill">TARE</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="rule-panel">
+            <div class="panel-tag">3 WORD CHECKS</div>
+            <h3>Qualifying Rules</h3>
+            <ul class="rule-list">
+              <li><strong>4+ Letters:</strong> Words must be at least 4 letters long.</li>
+              <li><strong>Required Letter:</strong> Must contain the highlighted amber letter.</li>
+              <li><strong>Chain Link:</strong> Must start with the previous word’s <em>last letter</em>.</li>
+              <li><strong>Seed Shift:</strong> Exhaust a seed’s chain to trigger a bonus Chain Reaction!</li>
+            </ul>
+          </article>
+
+          <article class="rule-panel">
+            <div class="panel-tag">RACE &amp; CONTROLS</div>
+            <h3>60s vs. The Typer</h3>
+            <ul class="rule-list">
+              <li><strong>Score +1:</strong> First to land a valid word wins the turn.</li>
+              <li><strong>Penalty −3s:</strong> Any invalid word costs 3 seconds on the clock.</li>
+              <li><strong>Keyboard:</strong> Type your word and press <kbd>Enter</kbd>.</li>
+              <li><strong>Mouse:</strong> Click any candidate <strong>Word Button</strong> to play it.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="start-controls">
+          <div class="speed-picker" role="group" aria-label="The Typer speed rating">
+            <span class="speed-label">The Typer Speed:</span>
+            <button class="speed-btn" type="button" data-speed="relaxed">Relaxed <small>9.0s</small></button>
+            <button class="speed-btn is-selected" type="button" data-speed="normal">Normal <small>6.5s</small></button>
+            <button class="speed-btn" type="button" data-speed="blitz">Blitz <small>4.2s</small></button>
+          </div>
+          <button id="btn-start" class="btn btn-primary btn-lg" type="button">Start 60s Round</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ACTIVE PLAY SCREEN -->
+    <main id="screen-play" class="screen screen-play" hidden>
+      <!-- Scoreboard & Clock HUD -->
+      <section class="hud-strip" aria-label="Scoreboard and timer">
+        <div class="score-card player-card">
+          <div class="score-meta">
+            <span class="actor-name">YOU</span>
+            <span id="player-streak" class="streak-badge">Streak: 0</span>
+          </div>
+          <div id="player-score" class="score-value">0</div>
+        </div>
+
+        <div id="clock-card" class="clock-card">
+          <div class="clock-head">
+            <span class="clock-label">TIME LEFT</span>
+            <span id="penalty-badge" class="penalty-badge" hidden>−3s PENALTY</span>
+          </div>
+          <div id="clock-value" class="clock-value">60s</div>
+          <div class="clock-bar-track">
+            <div id="clock-bar-fill" class="clock-bar-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="score-card typer-card">
+          <div class="score-meta">
+            <span class="actor-name">THE TYPER</span>
+            <span id="typer-rating" class="rating-badge">Normal · 6.5s</span>
+          </div>
+          <div class="typer-row">
+            <div id="typer-score" class="score-value">0</div>
+            <div class="typer-live">
+              <div id="typer-preview" class="typer-preview">S • • • •</div>
+              <div class="typer-bar-track">
+                <div id="typer-bar-fill" class="typer-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Wordplay Board -->
+      <section class="board-card">
+        <div class="seed-zone">
+          <div class="seed-block">
+            <span class="zone-label">SEED WORD <small>(stay 1 edit away: + add, ⇄ swap, − drop)</small></span>
+            <div id="seed-tiles" class="seed-tiles" aria-label="Seed word tiles"></div>
+          </div>
+
+          <div class="constraints-block">
+            <div class="constraint-pill req-pill">
+              <span class="c-label">MUST CONTAIN</span>
+              <span id="req-letter" class="c-letter">T</span>
+            </div>
+            <div class="constraint-pill link-pill">
+              <span class="c-label">MUST START WITH</span>
+              <span id="start-letter" class="c-letter">ANY</span>
+            </div>
+            <div class="constraint-pill len-pill">
+              <span class="c-label">MIN LENGTH</span>
+              <span class="c-letter">4+</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Chain Track -->
+        <div class="chain-zone">
+          <div class="chain-header">
+            <span class="zone-label">LIVE WORD CHAIN</span>
+            <span id="best-chain-hud" class="best-hud">Best Chain: 0</span>
+          </div>
+          <div id="chain-track" class="chain-track" aria-live="polite"></div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-box" class="feedback-box tone-info" aria-live="polite">
+          <div class="feedback-main">
+            <strong id="feedback-title">Ready!</strong>
+            <span id="feedback-detail"></span>
+          </div>
+          <div id="feedback-checks" class="feedback-checks"></div>
+          <div id="feedback-hint" class="feedback-hint"></div>
+        </div>
+
+        <!-- Input & Clickable Word Buttons -->
+        <div class="controls-zone">
+          <form id="word-form" class="word-form" autocomplete="off">
+            <input
+              id="word-input"
+              class="word-input"
+              type="text"
+              maxlength="12"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Type a 1-edit word & press Enter..."
+              aria-label="Type your word"
+            />
+            <button id="btn-submit" class="btn btn-primary" type="submit">Submit Word</button>
+          </form>
+
+          <div class="choices-wrap">
+            <span class="choices-label">OR CLICK A WORD BUTTON (spot the legal 1-edit match):</span>
+            <div id="word-choices" class="word-choices"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact Rules Reminder -->
+      <footer id="rules-reminder" class="rules-reminder">
+        <span><strong>Rules:</strong> 4+ letters</span>
+        <span>•</span>
+        <span id="rem-req">Contains <strong>T</strong></span>
+        <span>•</span>
+        <span id="rem-start">Starts with <strong>any letter</strong></span>
+        <span>•</span>
+        <span id="rem-seed">Exactly <strong>1 edit</strong> from <strong>STARE</strong></span>
+        <span>•</span>
+        <span>Wrong word = <strong>−3s</strong></span>
+      </footer>
+    </main>
+
+    <!-- GAME OVER SCREEN -->
+    <main id="screen-gameover" class="screen screen-gameover" hidden>
+      <section class="gameover-card">
+        <div class="gameover-head">
+          <span id="gameover-kicker" class="eyebrow">ROUND COMPLETE · 0s LEFT</span>
+          <h2 id="gameover-title">You Beat The Typer!</h2>
+          <p id="gameover-subtitle" class="hero-lead">Sharp wordplay under pressure.</p>
+        </div>
+
+        <div class="summary-stats">
+          <div class="stat-tile stat-you">
+            <span class="stat-label">YOUR SCORE</span>
+            <strong id="final-player-score" class="stat-num">0</strong>
+          </div>
+          <div class="stat-tile stat-typer">
+            <span class="stat-label">THE TYPER</span>
+            <strong id="final-typer-score" class="stat-num">0</strong>
+          </div>
+          <div class="stat-tile stat-clock">
+            <span class="stat-label">SECONDS LEFT</span>
+            <strong id="final-time-left" class="stat-num">0s</strong>
+          </div>
+          <div class="stat-tile stat-chain">
+            <span class="stat-label">BEST CHAIN</span>
+            <strong id="final-best-streak" class="stat-num">0</strong>
+          </div>
+        </div>
+
+        <div class="final-chain-panel">
+          <div class="chain-header">
+            <span class="zone-label">YOUR BEST UNBROKEN CHAIN</span>
+            <span id="final-accuracy" class="best-hud">Accuracy: 100% · Penalties: 0</span>
+          </div>
+          <div id="final-chain-list" class="chain-track"></div>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-new-round" class="btn btn-primary btn-lg" type="button">New round</button>
+          <button id="btn-gameover-howto" class="btn btn-ghost btn-lg" type="button">How to play</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
