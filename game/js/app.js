@@ -53,6 +53,7 @@ const el = {
   feedbackHint: document.getElementById('feedback-hint'),
   wordForm: document.getElementById('word-form'),
   wordInput: document.getElementById('word-input'),
+  inputLiveStatus: document.getElementById('input-live-status'),
   wordChoices: document.getElementById('word-choices'),
   remReq: document.getElementById('rem-req'),
   remStart: document.getElementById('rem-start'),
@@ -157,6 +158,32 @@ function renderCheckChips(checks) {
   }
 }
 
+/** Update live length/start/required indicator inside the input box. */
+function renderInputLiveStatus(draft) {
+  const word = normalizeWord(draft);
+  if (!word) {
+    el.inputLiveStatus.textContent = '0 letters';
+    el.inputLiveStatus.classList.remove('is-ready');
+    return;
+  }
+  const hasLen = word.length >= 4;
+  const hasReq = word.includes(state.requiredLetter);
+  const hasStart = !state.startLetter || word[0] === state.startLetter;
+  const parts = [`${word.length} ch`];
+  if (state.startLetter) parts.push(`${hasStart ? '✓' : '✕'} ${state.startLetter}…`);
+  parts.push(`${hasReq ? '✓' : '✕'} ${state.requiredLetter}`);
+  el.inputLiveStatus.textContent = parts.join(' · ');
+  el.inputLiveStatus.classList.toggle('is-ready', hasLen && hasReq && hasStart);
+}
+
+/** Set a label prefix + bold value cleanly using DOM nodes. */
+function setReminderSpan(target, prefix, boldText) {
+  target.replaceChildren(document.createTextNode(prefix));
+  const strong = document.createElement('strong');
+  strong.textContent = boldText;
+  target.appendChild(strong);
+}
+
 /** Render the active gameplay screen. */
 function renderPlayScreen() {
   const speed = getSpeedProfile(state.speedId);
@@ -204,6 +231,7 @@ function renderPlayScreen() {
   if (el.wordInput.value !== state.inputDraft && document.activeElement !== el.wordInput) {
     el.wordInput.value = state.inputDraft;
   }
+  renderInputLiveStatus(el.wordInput.value);
 
   // Quick-play Word Buttons
   el.wordChoices.replaceChildren();
@@ -217,11 +245,14 @@ function renderPlayScreen() {
   }
 
   // Compact rules reminder
-  el.remReq.innerHTML = `Contains <strong>${state.requiredLetter}</strong>`;
-  el.remStart.innerHTML = state.startLetter
-    ? `Starts with <strong>${state.startLetter}</strong>`
-    : 'Starts with <strong>any letter</strong>';
-  el.remSeed.innerHTML = `Exactly <strong>1 edit</strong> from <strong>${state.seed}</strong>`;
+  setReminderSpan(el.remReq, 'Contains ', state.requiredLetter);
+  setReminderSpan(el.remStart, 'Starts with ', state.startLetter || 'any letter');
+  el.remSeed.replaceChildren(document.createTextNode('Exactly '));
+  const editStrong = document.createElement('strong');
+  editStrong.textContent = '1 edit';
+  const seedStrong = document.createElement('strong');
+  seedStrong.textContent = state.seed;
+  el.remSeed.append(editStrong, document.createTextNode(' from '), seedStrong);
 }
 
 /** Render the round-complete summary screen. */
@@ -362,6 +393,7 @@ el.wordInput.addEventListener('input', () => {
   const cleaned = normalizeWord(el.wordInput.value);
   state.inputDraft = cleaned;
   el.wordInput.value = cleaned;
+  renderInputLiveStatus(cleaned);
 });
 
 el.wordForm.addEventListener('submit', (event) => {

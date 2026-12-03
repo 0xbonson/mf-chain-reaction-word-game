@@ -356,23 +356,22 @@ export function createShotPreset(shotName, rngSeed = 1) {
   }
 
   if (mode === 'play') {
-    const state = startNewRound('normal', rngSeed, 0);
-    submitPlayerWord(state, 'STARES');
-    submitPlayerWord(state, 'START');
+    const state = startNewRound('normal', rngSeed, 2);
+    submitPlayerWord(state, 'PLATES');
     state.playerScore = 4;
     state.typerScore = 2;
     state.bestStreak = 3;
     state.currentStreak = 2;
     state.timeLeft = 42;
-    state.inputDraft = 'TARE';
+    state.inputDraft = 'SLATE';
     if (state.typerTurn) {
-      state.typerTurn.elapsedSeconds = Number((state.typerTurn.durationSeconds * 0.45).toFixed(2));
+      state.typerTurn.elapsedSeconds = Number((state.typerTurn.durationSeconds * 0.42).toFixed(2));
     }
     state.feedback = {
       tone: 'valid',
-      title: 'Nice! START (E → T) +1 pt · Chain streak x2',
-      detail: 'Chain keeps going on STARE: next word must start with T.',
-      hint: 'Click TARE or press Enter to complete your typed word!',
+      title: 'Nice! PLATES (+S added) +1 pt · Chain streak x2',
+      detail: 'Chain keeps going on PLATE: next word must start with S.',
+      hint: 'Type SLATE + Enter or click a Word Button before The Typer finishes!',
       checks: { length: true, contains: true, starts: true, oneEdit: true },
     };
     return state;

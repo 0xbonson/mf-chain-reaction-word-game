@@ -186,16 +186,19 @@
         <!-- Input & Clickable Word Buttons -->
         <div class="controls-zone">
           <form id="word-form" class="word-form" autocomplete="off">
-            <input
-              id="word-input"
-              class="word-input"
-              type="text"
-              maxlength="12"
-              spellcheck="false"
-              autocomplete="off"
-              placeholder="Type a 1-edit word & press Enter..."
-              aria-label="Type your word"
-            />
+            <div class="input-wrap">
+              <input
+                id="word-input"
+                class="word-input"
+                type="text"
+                maxlength="12"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Type a 1-edit word & press Enter..."
+                aria-label="Type your word"
+              />
+              <span id="input-live-status" class="input-live-status">0 ch</span>
+            </div>
             <button id="btn-submit" class="btn btn-primary" type="submit">Submit Word</button>
           </form>
 
